@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>Glass Market</title>
+
+<style>
+* { box-sizing: border-box; font-family: Arial; }
+
+body {
+    margin: 0;
+    padding: 30px;
+    min-height: 100vh;
+    background: linear-gradient(135deg, #00c6ff, #00ffcc);
+}
+
+h1 { text-align: center; color: white; }
+
+.glass {
+    background: rgba(255,255,255,0.15);
+    backdrop-filter: blur(15px);
+    border-radius: 16px;
+    padding: 20px;
+    box-shadow: 0 8px 32px rgba(0,0,0,.3);
+}
+
+.form {
+    max-width: 900px;
+    margin: auto;
+}
+
+input, textarea, button {
+    width: 100%;
+    padding: 12px;
+    margin-top: 10px;
+    border-radius: 10px;
+    border: none;
+}
+
+button {
+    background: #00ffcc;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.items {
+    max-width: 1200px;
+    margin: 30px auto;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 20px;
+}
+
+.item { color: white; }
+
+.item img {
+    width: 100%;
+    height: 200px;
+    object-fit: cover;
+    border-radius: 12px;
+}
+
+.delete {
+    background: red;
+    color: white;
+    margin-top: 10px;
+}
+</style>
+</head>
+
+<body>
+
+<h1>🛒 Glass Market</h1>
+
+<div class="form glass">
+    <input id="title" placeholder="Название">
+    <textarea id="desc" placeholder="Описание"></textarea>
+    <input id="price" placeholder="Цена">
+    <input id="link" placeholder="Ссылка (TG / Discord / FunPay)">
+    <input type="file" id="image" accept="image/*">
+
+    <!-- ВАЖНО: type="button" -->
+    <button type="button" onclick="addItem()">Добавить товар</button>
+</div>
+
+<div class="items" id="items"></div>
+
+<script>
+let items = JSON.parse(localStorage.getItem("items")) || [];
+
+function save() {
+    localStorage.setItem("items", JSON.stringify(items));
+}
+
+function render() {
+    const itemsDiv = document.getElementById("items");
+    itemsDiv.innerHTML = "";
+
+    items.forEach((item, i) => {
+        itemsDiv.innerHTML += `
+        <div class="item glass">
+            <img src="${item.image}">
+            <h3>${item.title}</h3>
+            <p>${item.desc}</p>
+            <b>${item.price}</b><br>
+            <a href="${item.link}" target="_blank">Связаться</a>
+            <button class="delete" onclick="removeItem(${i})">Удалить</button>
+        </div>`;
+    });
+}
+
+function addItem() {
+    const title = document.getElementById("title").value.trim();
+    const desc = document.getElementById("desc").value.trim();
+    const price = document.getElementById("price").value.trim();
+    const link = document.getElementById("link").value.trim();
+    const imageInput = document.getElementById("image");
+
+    if (!title || imageInput.files.length === 0) {
+        alert("Заполни название и добавь картинку");
+        return;
+    }
+
+    const reader = new FileReader();
+    reader.onload = () => {
+        items.push({
+            title, desc, price, link,
+            image: reader.result
+        });
+        save();
+        render();
+
+        // очистка формы
+        document.getElementById("title").value = "";
+        document.getElementById("desc").value = "";
+        document.getElementById("price").value = "";
+        document.getElementById("link").value = "";
+        imageInput.value = "";
+    };
+
+    reader.readAsDataURL(imageInput.files[0]);
+}
+
+function removeItem(index) {
+    items.splice(index, 1);
+    save();
+    render();
+}
+
+render();
+</script>
+
+</body>
+</html>
